@@ -3,7 +3,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import AIChatModal from './AIChatModal';
-import KhmerWeddingBanner from './KhmerWeddingBanner';
 
 export default function ClientLayoutShell({ children }: { children: React.ReactNode }) {
   const [isAiMenuOpen, setIsAiMenuOpen] = useState(false);
@@ -74,9 +73,6 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
 
   return (
     <>
-      {/* ផ្ទាំងអបអរសាទរ អាពាហ៍ពិពាហ៍ប្រពៃណីខ្មែរ UNESCO */}
-      <KhmerWeddingBanner />
-
       <div className="flex-1 pb-16 sm:pb-0">{children}</div>
 
       {/* ផ្ទាំងជ្រើសរើសមុខងារ ដើមកសិកម្ម AI (លោតឡើងពេលចុចប៊ូតុងអណ្តែត) */}
