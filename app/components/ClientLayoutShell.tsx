@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import AIChatModal from './AIChatModal';
+import NewYear2027Banner from './NewYear2027Banner';
 
 export default function ClientLayoutShell({ children }: { children: React.ReactNode }) {
   const [isAiMenuOpen, setIsAiMenuOpen] = useState(false);
@@ -13,47 +14,12 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
   const [isChristmasVisible, setIsChristmasVisible] = useState(true);
   const [isChristmasOpen, setIsChristmasOpen] = useState(false);
 
-  // ប៊ូតុងអណ្ដែតរីករាយបុណ្យសកល ២០២៧ + នាទីរត់ថយក្រោយ (ខាងឆ្វេង លើប៊ូតុងណូអ៊ែល)
-  const [isNewYearVisible, setIsNewYearVisible] = useState(true);
-  const [isNewYearOpen, setIsNewYearOpen] = useState(false);
-  const [timeLeft, setTimeLeft] = useState({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-    isNewYear: false,
-  });
-
   // State សម្រាប់ទីតាំងអណ្តែតចល័ត (Draggable Position)
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const dragRef = useRef<HTMLButtonElement>(null);
   const dragStartPos = useRef({ startX: 0, startY: 0, initialX: 0, initialY: 0 });
   const hasMoved = useRef(false);
-
-  useEffect(() => {
-    const target = new Date('2027-01-01T00:00:00+07:00').getTime();
-
-    const updateCountdown = () => {
-      const diff = target - Date.now();
-      if (diff <= 0) {
-        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isNewYear: true });
-        return;
-      }
-
-      setTimeLeft({
-        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-        minutes: Math.floor((diff / (1000 * 60)) % 60),
-        seconds: Math.floor((diff / 1000) % 60),
-        isNewYear: false,
-      });
-    };
-
-    updateCountdown();
-    const interval = setInterval(updateCountdown, 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -105,96 +71,12 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
     }
   };
 
-  const pad = (n: number) => String(n).padStart(2, '0');
-
   return (
     <>
+      {/* ផ្ទាំងអបអរឆ្នាំថ្មី ២០២៧ ធំនៅខាងលើ រួមទាំងនាទីរាប់ថយក្រោយ */}
+      <NewYear2027Banner />
+
       <div className="flex-1 pb-16 sm:pb-0">{children}</div>
-
-      {/* ប៊ូតុងអណ្ដែត រីករាយបុណ្យសកល ២០២៧ + នាទីរត់ថយក្រោយ (ខាងឆ្វេង ពីលើប៊ូតុងណូអ៊ែល) */}
-      {isNewYearVisible && (
-        <div
-          className={`fixed left-3 sm:left-6 z-50 flex flex-col items-start gap-2 transition-all ${
-            isChristmasVisible ? 'bottom-32 sm:bottom-20' : 'bottom-20 sm:bottom-6'
-          }`}
-        >
-          {isNewYearOpen && (
-            <div className="w-64 sm:w-72 bg-gradient-to-br from-slate-950 via-indigo-950 to-emerald-950 text-white p-4 rounded-2xl shadow-2xl border-2 border-amber-400/80 relative">
-              <button
-                onClick={() => setIsNewYearOpen(false)}
-                aria-label="បិទផ្ទាំងឆ្នាំថ្មី"
-                className="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center justify-center transition cursor-pointer"
-              >
-                ✕
-              </button>
-
-              <div className="flex items-center gap-2 mb-1.5">
-                <span className="text-2xl">🎆</span>
-                <h3 className="font-bold text-amber-300 text-sm">
-                  {timeLeft.isNewYear
-                    ? 'សួស្តីឆ្នាំថ្មី ២០២៧!'
-                    : 'រីករាយបុណ្យសកល ២០២៦ ➜ ២០២៧'}
-                </h3>
-              </div>
-              <p className="text-xs text-slate-100/95 leading-relaxed mb-2.5">
-                ផ្សារដើមកសិកម្ម សូមជូនពរពុកម៉ែបងប្អូនកសិករ និងអតិថិជនទាំងអស់ ជួបតែសេចក្ដីសុខ សុខភាពល្អ និងជោគជ័យគ្រប់ភារកិច្ច! 🎉✨
-              </p>
-
-              {!timeLeft.isNewYear && (
-                <div className="grid grid-cols-4 gap-1.5 text-center bg-black/35 rounded-xl p-2 border border-amber-300/40">
-                  <div>
-                    <div className="text-sm font-extrabold text-amber-300">{timeLeft.days}</div>
-                    <div className="text-[10px] text-amber-50/90">ថ្ងៃ</div>
-                  </div>
-                  <div>
-                    <div className="text-sm font-extrabold text-amber-300">{pad(timeLeft.hours)}</div>
-                    <div className="text-[10px] text-amber-50/90">ម៉ោង</div>
-                  </div>
-                  <div>
-                    <div className="text-sm font-extrabold text-amber-300">
-                      {pad(timeLeft.minutes)}
-                    </div>
-                    <div className="text-[10px] text-amber-50/90">នាទី</div>
-                  </div>
-                  <div>
-                    <div className="text-sm font-extrabold text-amber-300">
-                      {pad(timeLeft.seconds)}
-                    </div>
-                    <div className="text-[10px] text-amber-50/90">វិនាទី</div>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          <div className="relative flex items-center">
-            <button
-              onClick={() => setIsNewYearOpen((prev) => !prev)}
-              className="flex items-center gap-1.5 bg-gradient-to-r from-slate-900 via-indigo-900 to-emerald-800 hover:from-slate-950 hover:to-emerald-900 text-amber-200 px-3.5 py-2 rounded-full shadow-2xl border-2 border-amber-400/80 font-bold text-xs sm:text-sm cursor-pointer transition transform hover:scale-105 active:scale-95 tabular-nums"
-            >
-              <span className="text-base sm:text-lg">🎆</span>
-              <span>
-                {timeLeft.isNewYear
-                  ? 'ឆ្នាំថ្មី ២០២៧'
-                  : `2027: ${timeLeft.days}d ${pad(timeLeft.hours)}:${pad(timeLeft.minutes)}:${pad(timeLeft.seconds)}`}
-              </span>
-            </button>
-
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsNewYearOpen(false);
-                setIsNewYearVisible(false);
-              }}
-              aria-label="ខ្វែងលុបប៊ូតុងឆ្នាំថ្មី"
-              title="បិទចោល"
-              className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-slate-900 hover:bg-red-600 text-white border border-white text-[10px] font-bold flex items-center justify-center shadow-md cursor-pointer transition"
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* ប៊ូតុងអណ្ដែត រីករាយបុណ្យណូអ៊ែល (ខាងឆ្វេងក្រោម) + ប៊ូតុងខ្វែងលុប */}
       {isChristmasVisible && (
