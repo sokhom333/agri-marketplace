@@ -9,6 +9,10 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isSopOpen, setIsSopOpen] = useState(false);
 
+  // State សម្រាប់ប៊ូតុងអណ្ដែតបុណ្យណូអ៊ែល (អាចបើកសារ និងខ្វែងលុបបាន)
+  const [isChristmasVisible, setIsChristmasVisible] = useState(true);
+  const [isChristmasOpen, setIsChristmasOpen] = useState(false);
+
   // State សម្រាប់ទីតាំងអណ្តែតចល័ត (Draggable Position)
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
@@ -74,6 +78,54 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
   return (
     <>
       <div className="flex-1 pb-16 sm:pb-0">{children}</div>
+
+      {/* ប៊ូតុងអណ្ដែត រីករាយបុណ្យណូអ៊ែល (ខាងឆ្វេងក្រោម) + ប៊ូតុងខ្វែងលុប */}
+      {isChristmasVisible && (
+        <div className="fixed bottom-20 left-3 sm:bottom-6 sm:left-6 z-50 flex flex-col items-start gap-2">
+          {isChristmasOpen && (
+            <div className="w-64 sm:w-72 bg-gradient-to-br from-red-800 via-red-700 to-emerald-900 text-white p-4 rounded-2xl shadow-2xl border-2 border-amber-300/80 relative">
+              <button
+                onClick={() => setIsChristmasOpen(false)}
+                aria-label="បិទសារជូនពរ"
+                className="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center justify-center transition cursor-pointer"
+              >
+                ✕
+              </button>
+
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="text-2xl">🎄</span>
+                <h3 className="font-bold text-amber-300 text-sm">រីករាយបុណ្យណូអ៊ែល!</h3>
+              </div>
+              <p className="text-xs text-red-50/95 leading-relaxed">
+                ផ្សារដើមកសិកម្ម សូមជូនពរពុកម៉ែបងប្អូនកសិករ និងអតិថិជនទាំងអស់ ជួបតែសេចក្ដីសុខ សុខភាពល្អ និងភាពរីកចម្រើនគ្រប់ក្រុមគ្រួសារ! 🎅✨
+              </p>
+            </div>
+          )}
+
+          <div className="relative flex items-center">
+            <button
+              onClick={() => setIsChristmasOpen((prev) => !prev)}
+              className="flex items-center gap-1.5 bg-gradient-to-r from-red-600 via-rose-600 to-emerald-700 hover:from-red-700 hover:to-emerald-800 text-white px-3.5 py-2 rounded-full shadow-2xl border-2 border-amber-300/80 font-bold text-xs sm:text-sm cursor-pointer transition transform hover:scale-105 active:scale-95"
+            >
+              <span className="text-base sm:text-lg animate-bounce">🎅</span>
+              <span>រីករាយបុណ្យណូអ៊ែល</span>
+            </button>
+
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsChristmasOpen(false);
+                setIsChristmasVisible(false);
+              }}
+              aria-label="ខ្វែងលុបប៊ូតុងបុណ្យណូអ៊ែល"
+              title="បិទចោល"
+              className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-slate-900 hover:bg-red-600 text-white border border-white text-[10px] font-bold flex items-center justify-center shadow-md cursor-pointer transition"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ផ្ទាំងជ្រើសរើសមុខងារ ដើមកសិកម្ម AI (លោតឡើងពេលចុចប៊ូតុងអណ្តែត) */}
       {isAiMenuOpen && (
