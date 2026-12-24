@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import AIChatModal from './AIChatModal';
+import NewYear2027Banner from './NewYear2027Banner';
 
 export default function ClientLayoutShell({ children }: { children: React.ReactNode }) {
   const [isAiMenuOpen, setIsAiMenuOpen] = useState(false);
@@ -77,6 +78,9 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
 
   return (
     <>
+      {/* ផ្ទាំងអបអរឆ្នាំថ្មី ២០២៧ រួមទាំងនាទីរាប់ថយក្រោយ */}
+      <NewYear2027Banner />
+
       <div className="flex-1 pb-16 sm:pb-0">{children}</div>
 
       {/* ប៊ូតុងអណ្ដែត រីករាយបុណ្យណូអ៊ែល (ខាងឆ្វេងក្រោម) + ប៊ូតុងខ្វែងលុប */}
@@ -262,7 +266,6 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
       {isSopOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-1.5 sm:p-4">
           <div className="bg-white w-full max-w-6xl h-[92vh] rounded-2xl overflow-hidden flex flex-col shadow-2xl border border-emerald-200">
-            
             {/* របារក្បាល Popup */}
             <div className="bg-gradient-to-r from-emerald-800 to-teal-700 text-white px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
               <div className="font-bold text-xs sm:text-base truncate">
