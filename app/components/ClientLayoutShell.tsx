@@ -13,7 +13,7 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
   const [isChristmasVisible, setIsChristmasVisible] = useState(true);
   const [isChristmasOpen, setIsChristmasOpen] = useState(false);
 
-  // ប៊ូតុងអណ្ដែតរីករាយបុណ្យសកល ២០២៧ + នាទីរាប់ថយក្រោយ (នៅខាងលើ)
+  // ប៊ូតុងអណ្ដែតរីករាយបុណ្យសកល ២០២៧ + នាទីរត់ថយក្រោយ (ខាងឆ្វេង លើប៊ូតុងណូអ៊ែល)
   const [isNewYearVisible, setIsNewYearVisible] = useState(true);
   const [isNewYearOpen, setIsNewYearOpen] = useState(false);
   const [timeLeft, setTimeLeft] = useState({
@@ -111,38 +111,15 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
     <>
       <div className="flex-1 pb-16 sm:pb-0">{children}</div>
 
-      {/* ប៊ូតុងអណ្ដែត រីករាយបុណ្យសកល ២០២៧ + នាទីរាប់ថយក្រោយ (នៅខាងលើ) */}
+      {/* ប៊ូតុងអណ្ដែត រីករាយបុណ្យសកល ២០២៧ + នាទីរត់ថយក្រោយ (ខាងឆ្វេង ពីលើប៊ូតុងណូអ៊ែល) */}
       {isNewYearVisible && (
-        <div className="fixed top-3 left-1/2 -translate-x-1/2 sm:left-auto sm:right-6 sm:translate-x-0 z-50 flex flex-col items-center sm:items-end gap-2">
-          <div className="relative flex items-center">
-            <button
-              onClick={() => setIsNewYearOpen((prev) => !prev)}
-              className="flex items-center gap-1.5 bg-gradient-to-r from-slate-950 via-indigo-950 to-emerald-900 hover:from-slate-900 hover:to-emerald-950 text-amber-200 px-3.5 py-1.5 rounded-full shadow-xl border border-amber-400/80 font-bold text-xs cursor-pointer transition active:scale-95 tabular-nums whitespace-nowrap"
-            >
-              <span>🎆</span>
-              <span>
-                {timeLeft.isNewYear
-                  ? 'ឆ្នាំថ្មី ២០២៧'
-                  : `2027: ${timeLeft.days}ថ្ងៃ ${pad(timeLeft.hours)}:${pad(timeLeft.minutes)}:${pad(timeLeft.seconds)}`}
-              </span>
-            </button>
-
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsNewYearOpen(false);
-                setIsNewYearVisible(false);
-              }}
-              aria-label="ខ្វែងលុបប៊ូតុងឆ្នាំថ្មី"
-              title="បិទចោល"
-              className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-900 hover:bg-red-600 text-white border border-white/70 text-[10px] font-bold flex items-center justify-center shadow cursor-pointer transition"
-            >
-              ✕
-            </button>
-          </div>
-
+        <div
+          className={`fixed left-3 sm:left-6 z-50 flex flex-col items-start gap-2 transition-all ${
+            isChristmasVisible ? 'bottom-32 sm:bottom-20' : 'bottom-20 sm:bottom-6'
+          }`}
+        >
           {isNewYearOpen && (
-            <div className="w-64 sm:w-72 bg-gradient-to-br from-slate-950 via-indigo-950 to-emerald-950 text-white p-4 rounded-2xl shadow-2xl border-2 border-amber-400/80 relative text-left">
+            <div className="w-64 sm:w-72 bg-gradient-to-br from-slate-950 via-indigo-950 to-emerald-950 text-white p-4 rounded-2xl shadow-2xl border-2 border-amber-400/80 relative">
               <button
                 onClick={() => setIsNewYearOpen(false)}
                 aria-label="បិទផ្ទាំងឆ្នាំថ្មី"
@@ -189,6 +166,33 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
               )}
             </div>
           )}
+
+          <div className="relative flex items-center">
+            <button
+              onClick={() => setIsNewYearOpen((prev) => !prev)}
+              className="flex items-center gap-1.5 bg-gradient-to-r from-slate-900 via-indigo-900 to-emerald-800 hover:from-slate-950 hover:to-emerald-900 text-amber-200 px-3.5 py-2 rounded-full shadow-2xl border-2 border-amber-400/80 font-bold text-xs sm:text-sm cursor-pointer transition transform hover:scale-105 active:scale-95 tabular-nums"
+            >
+              <span className="text-base sm:text-lg">🎆</span>
+              <span>
+                {timeLeft.isNewYear
+                  ? 'ឆ្នាំថ្មី ២០២៧'
+                  : `2027: ${timeLeft.days}d ${pad(timeLeft.hours)}:${pad(timeLeft.minutes)}:${pad(timeLeft.seconds)}`}
+              </span>
+            </button>
+
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsNewYearOpen(false);
+                setIsNewYearVisible(false);
+              }}
+              aria-label="ខ្វែងលុបប៊ូតុងឆ្នាំថ្មី"
+              title="បិទចោល"
+              className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-slate-900 hover:bg-red-600 text-white border border-white text-[10px] font-bold flex items-center justify-center shadow-md cursor-pointer transition"
+            >
+              ✕
+            </button>
+          </div>
         </div>
       )}
 
