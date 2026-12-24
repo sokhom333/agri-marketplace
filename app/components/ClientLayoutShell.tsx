@@ -3,16 +3,26 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import AIChatModal from './AIChatModal';
-import NewYear2027Banner from './NewYear2027Banner';
 
 export default function ClientLayoutShell({ children }: { children: React.ReactNode }) {
   const [isAiMenuOpen, setIsAiMenuOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isSopOpen, setIsSopOpen] = useState(false);
 
-  // State សម្រាប់ប៊ូតុងអណ្ដែតបុណ្យណូអ៊ែល (អាចបើកសារ និងខ្វែងលុបបាន)
+  // ប៊ូតុងអណ្ដែតបុណ្យណូអ៊ែល (ខាងឆ្វេងក្រោម)
   const [isChristmasVisible, setIsChristmasVisible] = useState(true);
   const [isChristmasOpen, setIsChristmasOpen] = useState(false);
+
+  // ប៊ូតុងអណ្ដែតរីករាយបុណ្យសកល ២០២៧ + នាទីរាប់ថយក្រោយ (នៅខាងលើ)
+  const [isNewYearVisible, setIsNewYearVisible] = useState(true);
+  const [isNewYearOpen, setIsNewYearOpen] = useState(false);
+  const [timeLeft, setTimeLeft] = useState({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+    isNewYear: false,
+  });
 
   // State សម្រាប់ទីតាំងអណ្តែតចល័ត (Draggable Position)
   const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -21,16 +31,38 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
   const dragStartPos = useRef({ startX: 0, startY: 0, initialX: 0, initialY: 0 });
   const hasMoved = useRef(false);
 
-  // កំណត់ទីតាំងលំនាំដើមពេលទើបបើកដំបូង (ឱ្យនៅខាងស្តាំ ពីលើបាតក្រោម)
+  useEffect(() => {
+    const target = new Date('2027-01-01T00:00:00+07:00').getTime();
+
+    const updateCountdown = () => {
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isNewYear: true });
+        return;
+      }
+
+      setTimeLeft({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((diff / (1000 * 60)) % 60),
+        seconds: Math.floor((diff / 1000) % 60),
+        isNewYear: false,
+      });
+    };
+
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const defaultX = window.innerWidth - 155; // កៀកគែមស្តាំ
-      const defaultY = window.innerHeight - 130; // លើ Bottom Nav
+      const defaultX = window.innerWidth - 155;
+      const defaultY = window.innerHeight - 130;
       setPosition({ x: Math.max(10, defaultX), y: Math.max(80, defaultY) });
     }
   }, []);
 
-  // ដំណើរការពេលចាប់ផ្តើមអូស (Touch លើទូរស័ព្ទ ឬ Mouse លើកុំព្យូទ័រ)
   const handleStart = (clientX: number, clientY: number) => {
     setIsDragging(true);
     hasMoved.current = false;
@@ -42,7 +74,6 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
     };
   };
 
-  // ដំណើរការពេលកំពុងអូសផ្លាស់ទី
   const handleMove = (clientX: number, clientY: number) => {
     if (!isDragging) return;
     const deltaX = clientX - dragStartPos.current.startX;
@@ -55,7 +86,6 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
     const newX = dragStartPos.current.initialX + deltaX;
     const newY = dragStartPos.current.initialY + deltaY;
 
-    // ទប់កុំឱ្យអូសហួសគែមអេក្រង់
     const maxX = typeof window !== 'undefined' ? window.innerWidth - 145 : 300;
     const maxY = typeof window !== 'undefined' ? window.innerHeight - 70 : 600;
 
@@ -70,18 +100,97 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
   };
 
   const handleClick = () => {
-    // បើគ្រាន់តែចុច Tap មិនមែនអូសទេ ទើបបើកផ្ទាំងជ្រើសរើសមុខងារ AI
     if (!hasMoved.current) {
       setIsAiMenuOpen((prev) => !prev);
     }
   };
 
+  const pad = (n: number) => String(n).padStart(2, '0');
+
   return (
     <>
-      {/* ផ្ទាំងអបអរឆ្នាំថ្មី ២០២៧ រួមទាំងនាទីរាប់ថយក្រោយ */}
-      <NewYear2027Banner />
-
       <div className="flex-1 pb-16 sm:pb-0">{children}</div>
+
+      {/* ប៊ូតុងអណ្ដែត រីករាយបុណ្យសកល ២០២៧ + នាទីរាប់ថយក្រោយ (នៅខាងលើ) */}
+      {isNewYearVisible && (
+        <div className="fixed top-3 left-1/2 -translate-x-1/2 sm:left-auto sm:right-6 sm:translate-x-0 z-50 flex flex-col items-center sm:items-end gap-2">
+          <div className="relative flex items-center">
+            <button
+              onClick={() => setIsNewYearOpen((prev) => !prev)}
+              className="flex items-center gap-1.5 bg-gradient-to-r from-slate-950 via-indigo-950 to-emerald-900 hover:from-slate-900 hover:to-emerald-950 text-amber-200 px-3.5 py-1.5 rounded-full shadow-xl border border-amber-400/80 font-bold text-xs cursor-pointer transition active:scale-95 tabular-nums whitespace-nowrap"
+            >
+              <span>🎆</span>
+              <span>
+                {timeLeft.isNewYear
+                  ? 'ឆ្នាំថ្មី ២០២៧'
+                  : `2027: ${timeLeft.days}ថ្ងៃ ${pad(timeLeft.hours)}:${pad(timeLeft.minutes)}:${pad(timeLeft.seconds)}`}
+              </span>
+            </button>
+
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsNewYearOpen(false);
+                setIsNewYearVisible(false);
+              }}
+              aria-label="ខ្វែងលុបប៊ូតុងឆ្នាំថ្មី"
+              title="បិទចោល"
+              className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-900 hover:bg-red-600 text-white border border-white/70 text-[10px] font-bold flex items-center justify-center shadow cursor-pointer transition"
+            >
+              ✕
+            </button>
+          </div>
+
+          {isNewYearOpen && (
+            <div className="w-64 sm:w-72 bg-gradient-to-br from-slate-950 via-indigo-950 to-emerald-950 text-white p-4 rounded-2xl shadow-2xl border-2 border-amber-400/80 relative text-left">
+              <button
+                onClick={() => setIsNewYearOpen(false)}
+                aria-label="បិទផ្ទាំងឆ្នាំថ្មី"
+                className="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center justify-center transition cursor-pointer"
+              >
+                ✕
+              </button>
+
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="text-2xl">🎆</span>
+                <h3 className="font-bold text-amber-300 text-sm">
+                  {timeLeft.isNewYear
+                    ? 'សួស្តីឆ្នាំថ្មី ២០២៧!'
+                    : 'រីករាយបុណ្យសកល ២០២៦ ➜ ២០២៧'}
+                </h3>
+              </div>
+              <p className="text-xs text-slate-100/95 leading-relaxed mb-2.5">
+                ផ្សារដើមកសិកម្ម សូមជូនពរពុកម៉ែបងប្អូនកសិករ និងអតិថិជនទាំងអស់ ជួបតែសេចក្ដីសុខ សុខភាពល្អ និងជោគជ័យគ្រប់ភារកិច្ច! 🎉✨
+              </p>
+
+              {!timeLeft.isNewYear && (
+                <div className="grid grid-cols-4 gap-1.5 text-center bg-black/35 rounded-xl p-2 border border-amber-300/40">
+                  <div>
+                    <div className="text-sm font-extrabold text-amber-300">{timeLeft.days}</div>
+                    <div className="text-[10px] text-amber-50/90">ថ្ងៃ</div>
+                  </div>
+                  <div>
+                    <div className="text-sm font-extrabold text-amber-300">{pad(timeLeft.hours)}</div>
+                    <div className="text-[10px] text-amber-50/90">ម៉ោង</div>
+                  </div>
+                  <div>
+                    <div className="text-sm font-extrabold text-amber-300">
+                      {pad(timeLeft.minutes)}
+                    </div>
+                    <div className="text-[10px] text-amber-50/90">នាទី</div>
+                  </div>
+                  <div>
+                    <div className="text-sm font-extrabold text-amber-300">
+                      {pad(timeLeft.seconds)}
+                    </div>
+                    <div className="text-[10px] text-amber-50/90">វិនាទី</div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ប៊ូតុងអណ្ដែត រីករាយបុណ្យណូអ៊ែល (ខាងឆ្វេងក្រោម) + ប៊ូតុងខ្វែងលុប */}
       {isChristmasVisible && (
@@ -238,7 +347,6 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
           <span>ទំនិញខ្ញុំ</span>
         </Link>
 
-        {/* បើកកម្មវិធី ក្បួនចិញ្ចឹមសត្វ & ដាំដំណាំ SOP */}
         <button
           onClick={() => setIsSopOpen(true)}
           className="flex flex-col items-center gap-0.5 text-[11px] font-bold text-emerald-700 active:scale-95 transition cursor-pointer"
@@ -247,7 +355,6 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
           <span>ក្បួនចិញ្ចឹម-ដាំ</span>
         </button>
 
-        {/* ភ្ជាប់ទៅកាន់ Daem Vet AI Streamlit App */}
         <a
           href="https://daem-vet-ai.streamlit.app/"
           target="_blank"
@@ -259,14 +366,11 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
         </a>
       </nav>
 
-      {/* ផ្ទាំង Popup AI Gemini Chat ចាស់ */}
       <AIChatModal isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
 
-      {/* ផ្ទាំង Popup ក្បួនចិញ្ចឹមសត្វ និងដាំដំណាំស្តង់ដាអន្តរជាតិ (Streamlit) */}
       {isSopOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-1.5 sm:p-4">
           <div className="bg-white w-full max-w-6xl h-[92vh] rounded-2xl overflow-hidden flex flex-col shadow-2xl border border-emerald-200">
-            {/* របារក្បាល Popup */}
             <div className="bg-gradient-to-r from-emerald-800 to-teal-700 text-white px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
               <div className="font-bold text-xs sm:text-base truncate">
                 🌱 ដើមកសិកម្ម AI — ក្បួនចិញ្ចឹមសត្វ & ដាំដំណាំស្តង់ដាអន្តរជាតិ
@@ -303,7 +407,6 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
               </div>
             </div>
 
-            {/* តួកម្មវិធី Streamlit */}
             <iframe
               src="https://animal-husbandry.streamlit.app/?embed=true"
               className="w-full flex-1 border-none bg-slate-50"
